@@ -35,7 +35,7 @@ const manifest = {
     'One-click chess video, screenshot & PDF analyser by CAS Foundry. Local ONNX board scanner, Stockfish 19 WASM, live Auto-Watch & PGN export.',
   homepage_url: 'https://snapmate.casfoundry.com',
   permissions: ['activeTab', 'sidePanel', 'storage', 'tabs'],
-  host_permissions: ['<all_urls>', 'https://lichess.org/*', 'https://api.polar.sh/*'],
+  host_permissions: ['<all_urls>', 'https://casfoundry.com/*', 'https://lichess.org/*', 'https://api.polar.sh/*'],
   action: {
     default_title: 'Scan chess board on this tab (Alt+Shift+C)',
     default_icon: {
