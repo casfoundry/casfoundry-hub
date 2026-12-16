@@ -1,0 +1,32 @@
+{
+  "name": "venture-os",
+  "version": "1.0.0",
+  "description": "Autonomous zero-ongoing-cost business creation and fleet orchestration platform",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.js",
+    "dev:web": "vite --config web/vite.config.js",
+    "build:web": "vite build --config web/vite.config.js",
+    "build:snapmate": "vite build --config ventures/snapmate/_src/vite.config.js",
+    "build:snapmate:ext": "node scripts/build-snapmate-extension.mjs",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "@scoriiu/fenshot": "^0.1.6",
+    "chess.js": "^1.4.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "lucide-react": "^0.511.0",
+    "onnxruntime-web": "^1.31.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "stockfish": "^19.0.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.4",
+    "vite": "^6.3.5"
+  }
+}

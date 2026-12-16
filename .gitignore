@@ -1,0 +1,8 @@
+node_modules/
+.env
+data/
+ventures/
+web/dist/
+.DS_Store
+Thumbs.db
+*.log
