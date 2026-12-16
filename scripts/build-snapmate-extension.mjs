@@ -34,8 +34,8 @@ const manifest = {
   description:
     'One-click chess screenshot & PDF analyser by CAS Foundry. Local ONNX board scanner + Stockfish 19 WASM combinations & refutations.',
   homepage_url: 'https://snapmate.casfoundry.com',
-  permissions: ['activeTab', 'sidePanel', 'storage'],
-  host_permissions: ['https://lichess.org/*', 'https://api.polar.sh/*'],
+  permissions: ['activeTab', 'sidePanel', 'storage', 'tabs'],
+  host_permissions: ['<all_urls>', 'https://lichess.org/*', 'https://api.polar.sh/*'],
   action: {
     default_title: 'Scan chess board on this tab (Alt+Shift+C)',
     default_icon: {
@@ -103,6 +103,23 @@ chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'scan-chessboard') {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab) captureAndOpen(tab);
+  }
+});
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type === 'SNAPMATE_RESCAN_TAB') {
+    chrome.tabs
+      .query({ active: true, lastFocusedWindow: true })
+      .then(async ([tab]) => {
+        if (!tab?.windowId) {
+          sendResponse({ ok: false, error: 'No active tab' });
+          return;
+        }
+        const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
+        sendResponse({ ok: true, dataUrl });
+      })
+      .catch((err) => sendResponse({ ok: false, error: err?.message || 'Capture failed' }));
+    return true;
   }
 });
 `;
