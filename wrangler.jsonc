@@ -1,0 +1,12 @@
+{
+  "name": "casfoundry-hub",
+  "main": "cloud-hub/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./cloud-hub/public",
+    "binding": "ASSETS"
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  }
+}
