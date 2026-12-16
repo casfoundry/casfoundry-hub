@@ -15,7 +15,7 @@ const DEFAULT_PRODUCTS = [
     url: 'https://casfoundry.com',
     health_url: 'https://casfoundry.com/',
     price_gbp: 0,
-    fixed_cost_gbp_mo: 0.67
+    fixed_cost_gbp_mo: 0.73 // £8.72/yr Cloudflare Registrar ÷ 12
   },
   {
     slug: 'snapmate',
@@ -93,6 +93,9 @@ async function ensureSchema(db) {
       .bind(p.slug, p.name, p.category, p.url, p.health_url, p.price_gbp, p.fixed_cost_gbp_mo)
       .run();
   }
+  await db
+    .prepare("UPDATE products SET fixed_cost_gbp_mo = 0.73 WHERE slug = 'casfoundry-site' AND fixed_cost_gbp_mo = 0.67")
+    .run();
 
   schemaReady = true;
 }
