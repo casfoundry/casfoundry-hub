@@ -9,16 +9,16 @@
   <style>
     :root {
       --bg: #161512;
-      --surface: #1e1d1a;
-      --surface-2: #262421;
+      --panel: #1e1d1a;
+      --panel2: #262421;
       --border: rgba(255, 255, 255, 0.1);
       --border-soft: rgba(255, 255, 255, 0.06);
       --text: #e8e6e3;
       --muted: #9a968e;
-      --emerald: #34d399;
-      --emerald-bg: rgba(16, 185, 129, 0.14);
-      --rose: #fb7185;
-      --rose-bg: rgba(244, 63, 94, 0.15);
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #fb7185;
+      --red-bg: rgba(244, 63, 94, 0.15);
       --amber: #fbbf24;
       --amber-bg: rgba(245, 158, 11, 0.14);
     }
@@ -28,16 +28,16 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
     header {
-      height: 52px;
+      height: 54px;
+      padding: 0 24px;
       background: #1c1b18;
       border-bottom: 1px solid var(--border);
-      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -46,75 +46,69 @@
       top: 0;
       z-index: 10;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 14px; }
     .mark {
-      width: 26px; height: 26px; border-radius: 6px;
-      background: #e8e6e3; color: #161512;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 11px;
+      width: 26px; height: 26px; border-radius: 7px; background: var(--text); color: var(--bg);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px;
     }
     .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
-      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--muted);
     }
-    .pill-green { background: var(--emerald-bg); color: var(--emerald); border-color: rgba(52, 211, 153, 0.3); }
-    .pill-amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(251, 191, 36, 0.3); }
-    .pill-red { background: var(--rose-bg); color: var(--rose); border-color: rgba(251, 113, 133, 0.3); }
+    .pill.ok { background: var(--green-bg); border-color: rgba(52,211,153,0.3); color: var(--green); }
+    .pill.warn { background: var(--amber-bg); border-color: rgba(251,191,36,0.3); color: var(--amber); }
+    .pill.err { background: var(--red-bg); border-color: rgba(251,113,133,0.3); color: var(--red); }
     .dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; }
-    .wrap { max-width: 1140px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
-    .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-    .muted { color: var(--muted); }
+    .dot.up { background: var(--green); }
+    .dot.down { background: var(--red); }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; display: flex; flex-direction: column; gap: 18px; }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .btn {
-      height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .btn:hover { background: rgba(255,255,255,0.12); }
-    .btn-primary { background: #10b981; color: #161512; border-color: #10b981; }
-    .btn-primary:hover { background: #34d399; }
+    .btn:hover { background: rgba(255,255,255,0.1); }
+    .btn.primary { background: #10b981; border-color: #10b981; color: #161512; }
+    .btn.primary:hover { background: #34d399; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px;
-    }
-    .kpi-v { font-size: 24px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: rgba(255,255,255,0.38); margin-top: 2px; }
     .banner {
-      border-radius: 10px; padding: 11px 14px; font-size: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 14px; border-radius: 10px; font-size: 12px; border: 1px solid rgba(52,211,153,0.28);
+      background: var(--green-bg); color: var(--green);
     }
-    .banner-ok { background: var(--emerald-bg); border: 1px solid rgba(52,211,153,0.25); color: #a7f3d0; }
-    .banner-warn { background: var(--amber-bg); border: 1px solid rgba(251,191,36,0.3); color: #fde68a; }
-    .banner-err { background: var(--rose-bg); border: 1px solid rgba(251,113,133,0.3); color: #fecdd3; }
-    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .table-head {
-      padding: 13px 16px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .banner.warn { background: var(--amber-bg); border-color: rgba(251,191,36,0.3); color: var(--amber); }
+    .banner.err { background: var(--red-bg); border-color: rgba(251,113,133,0.3); color: var(--red); }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .panel-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
     }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
+    .panel-title { font-weight: 600; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th {
-      padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+      text-align: left; padding: 10px 14px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
       color: rgba(255,255,255,0.4); border-bottom: 1px solid var(--border); font-weight: 600;
     }
     td { padding: 11px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,0.025); }
-    a { color: inherit; text-decoration: none; }
-    a.ext { color: var(--emerald); font-size: 11px; }
-    a.ext:hover { text-decoration: underline; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-    input, select {
-      background: var(--bg); color: var(--text); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 7px; padding: 7px 10px; font-size: 12px; width: 100%;
-    }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
     .right { text-align: right; }
-    .del-btn {
-      background: transparent; border: none; color: rgba(255,255,255,0.3); cursor: pointer; font-size: 12px;
+    a { color: inherit; text-decoration: none; }
+    a.link { color: var(--green); }
+    a.link:hover { text-decoration: underline; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+    input, select {
+      width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.14);
+      background: var(--bg); color: var(--text); font-size: 12px; font-family: inherit;
     }
-    .del-btn:hover { color: var(--rose); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .muted { color: var(--muted); }
+    .del-btn { background: none; border: none; color: rgba(255,255,255,0.3); cursor: pointer; font-size: 12px; padding: 2px 6px; }
+    .del-btn:hover { color: var(--red); }
   </style>
 </head>
 <body>
@@ -122,79 +116,69 @@
     <div class="brand">
       <span class="mark">CF</span>
       <span>CAS Foundry</span>
-      <span class="muted mono" style="font-size:11px;">hub.casfoundry.com</span>
+      <span class="mono muted" style="font-size:11px;">hub.casfoundry.com</span>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span id="storage-pill" class="pill mono" style="color:var(--muted);">...</span>
-      <span id="access-pill" class="pill pill-amber mono">Checking Access...</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="storage-pill" class="pill mono">...</span>
+      <span id="access-pill" class="pill mono">checking auth...</span>
     </div>
   </header>
 
-  <main class="wrap">
-    <div class="top-row">
+  <main>
+    <div class="top-bar">
       <div>
-        <div class="mono muted" style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;">Fleet Monitor · Read-Only Cloud</div>
-        <h1>Overview</h1>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h1>Fleet Overview</h1>
+          <span id="health-pill" class="pill ok mono">ok</span>
+        </div>
+        <div class="sub">24/7 edge monitoring & revenue ledger · read-only cloud hub (no self-healing / no coding keys)</div>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-primary" id="btn-check">Check Uptime Now</button>
-        <button class="btn" id="btn-refresh">Refresh</button>
+        <button class="btn primary" id="check-btn">Check Uptime Now</button>
+        <button class="btn" id="toggle-add-site">+ Add Site</button>
       </div>
     </div>
 
-    <div id="d1-notice" class="banner banner-warn" style="display:none;">
-      <span><strong>Ephemeral mode:</strong> Live checks work now, but attach a free Cloudflare D1 database (binding name <code class="mono">DB</code>) to persist 5-min Cron history &amp; Polar sales ledger.</span>
-    </div>
-
-    <div id="health-banner" class="banner banner-ok">
-      <span>Loading fleet status...</span>
-    </div>
+    <div id="status-banner" class="banner">Checking live fleet status...</div>
 
     <section class="kpis">
       <div class="card">
-        <div class="muted" style="font-size:11px;">Products</div>
-        <div class="kpi-v mono" id="kpi-count">-</div>
-        <div class="kpi-sub">5-min Cloudflare Cron</div>
+        <div class="kpi-label">Monitors down</div>
+        <div class="kpi-val mono" id="kpi-down">0</div>
+        <div class="kpi-sub" id="kpi-count">0 products monitored</div>
       </div>
       <div class="card">
-        <div class="muted" style="font-size:11px;">Monitors down</div>
-        <div class="kpi-v mono" id="kpi-down">-</div>
-        <div class="kpi-sub">Live HTTP checks</div>
+        <div class="kpi-label">Revenue (MTD)</div>
+        <div class="kpi-val mono" id="kpi-rev">£0.00</div>
+        <div class="kpi-sub">Polar webhook + ledger</div>
       </div>
       <div class="card">
-        <div class="muted" style="font-size:11px;">Revenue (MTD)</div>
-        <div class="kpi-v mono" id="kpi-rev">£0</div>
-        <div class="kpi-sub">Polar webhooks + manual</div>
+        <div class="kpi-label">Cost (MTD)</div>
+        <div class="kpi-val mono" id="kpi-cost">£0.00</div>
+        <div class="kpi-sub">Domains / infra logged</div>
       </div>
       <div class="card">
-        <div class="muted" style="font-size:11px;">Cost (MTD)</div>
-        <div class="kpi-v mono" id="kpi-cost">£0</div>
-        <div class="kpi-sub">Domains + infra</div>
-      </div>
-      <div class="card">
-        <div class="muted" style="font-size:11px;">Net (MTD)</div>
-        <div class="kpi-v mono" id="kpi-net">£0</div>
-        <div class="kpi-sub">Revenue - Cost (GBP)</div>
+        <div class="kpi-label">Net Profit (MTD)</div>
+        <div class="kpi-val mono" id="kpi-net" style="color:var(--green);">£0.00</div>
+        <div class="kpi-sub">revenue − cost (GBP)</div>
       </div>
     </section>
 
-    <section class="table-card">
-      <div class="table-head">
+    <section class="panel">
+      <div class="panel-head">
         <div>
-          <strong style="font-size:14px;">Live Properties</strong>
-          <span class="muted" style="margin-left:8px;font-size:12px;">Zero self-healing · Monitoring &amp; P&amp;L only</span>
+          <div class="panel-title">Monitored Sites</div>
+          <div class="sub">Cloudflare Cron checks every 5 minutes from the edge.</div>
         </div>
-        <button class="btn" id="btn-toggle-add">+ Add Site</button>
+        <span class="mono muted" style="font-size:11px;" id="last-refresh"></span>
       </div>
 
-      <form id="add-product-form" style="display:none;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.2);">
-        <div class="form-row">
-          <input id="p-name" placeholder="Name (e.g. MicroApp 2)" required />
-          <input id="p-url" placeholder="https://app.casfoundry.com" required />
-          <input id="p-health" placeholder="Health URL (optional)" />
-          <input id="p-price" type="number" step="0.01" placeholder="Price £" />
-          <button type="submit" class="btn btn-primary">Save</button>
-        </div>
+      <form id="add-site-form" class="form-grid" style="display:none;">
+        <input id="site-name" placeholder="Name (e.g. SnapMate)" required />
+        <input id="site-url" placeholder="https://app.casfoundry.com" required />
+        <input id="site-health" placeholder="Health URL (optional)" />
+        <input id="site-cat" placeholder="Category (Web App)" />
+        <button type="submit" class="btn primary">Save & Monitor</button>
       </form>
 
       <div style="overflow-x:auto;">
@@ -203,13 +187,12 @@
             <tr>
               <th>Product</th>
               <th>Status</th>
-              <th class="right">24h Uptime</th>
+              <th class="right">HTTP</th>
               <th class="right">Latency</th>
-              <th>Trend</th>
-              <th class="right">Revenue</th>
-              <th class="right">Cost</th>
-              <th class="right">Checked</th>
-              <th></th>
+              <th class="right">24h Uptime</th>
+              <th class="right">Revenue MTD</th>
+              <th class="right">Cost MTD</th>
+              <th class="right"></th>
             </tr>
           </thead>
           <tbody id="products-body"></tbody>
@@ -218,215 +201,200 @@
     </section>
 
     <section class="grid-2">
-      <div class="table-card">
-        <div class="table-head">
-          <strong style="font-size:14px;">Revenue &amp; Cost Ledger</strong>
-          <span class="mono muted" style="font-size:11px;">POST /api/webhooks/polar</span>
-        </div>
-        <form id="ledger-form" style="padding:12px 16px;border-bottom:1px solid var(--border);">
-          <div class="form-row">
-            <select id="l-type">
-              <option value="revenue">Revenue (+£)</option>
-              <option value="cost">Cost (-£)</option>
-            </select>
-            <select id="l-product"></select>
-            <input id="l-amount" type="number" step="0.01" placeholder="£ Amount" required />
-            <input id="l-desc" placeholder="Note (e.g. Domain)" />
-            <button type="submit" class="btn btn-primary">Add</button>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Revenue & Cost Ledger</div>
+            <div class="sub">Polar webhook ready at <span class="mono">/api/webhooks/polar</span></div>
           </div>
+        </div>
+        <form id="ledger-form" class="form-grid">
+          <select id="led-product"><option value="snapmate">snapmate</option></select>
+          <select id="led-type"><option value="revenue">Revenue (+)</option><option value="cost">Cost (−)</option></select>
+          <input id="led-amt" type="number" step="0.01" placeholder="GBP (e.g. 15)" required />
+          <input id="led-desc" placeholder="Description" />
+          <button type="submit" class="btn primary">Log Entry</button>
         </form>
-        <div style="max-height:280px;overflow-y:auto;">
+        <div style="overflow-x:auto;">
           <table>
+            <thead><tr><th>Product</th><th>Source</th><th>Description</th><th class="right">Amount</th></tr></thead>
             <tbody id="ledger-body"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-        <div>
-          <strong style="font-size:14px;">Security &amp; Polar Webhook Setup</strong>
-          <ul class="muted" style="padding-left:18px;margin:10px 0 0;font-size:12px;line-height:1.7;">
-            <li>Locked at Cloudflare's edge via <strong>Zero Trust Access</strong> (only your email can load this UI).</li>
-            <li>Zero AI keys, zero GitHub tokens, zero self-healing mutation code in this Worker.</li>
-            <li>When ready for Polar.sh later, point Polar webhooks to <code class="mono" style="color:var(--emerald);">https://hub.casfoundry.com/api/webhooks/polar</code> and add a Zero Trust path bypass for that single webhook path.</li>
-          </ul>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Security & Storage Status</div>
+            <div class="sub">Zero coding credentials live in this Worker.</div>
+          </div>
         </div>
-        <div class="mono muted" style="font-size:11px;border-top:1px solid var(--border);padding-top:10px;">
-          CAS Foundry · Private Cloud Hub · £0/mo Cloudflare Workers + D1
+        <div style="padding:16px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:10px;">
+          <div><strong style="color:var(--text);">Access Protection:</strong> Put <span class="mono">hub.casfoundry.com</span> behind <strong>Cloudflare Zero Trust → Access → Applications</strong> (Allow only your email).</div>
+          <div><strong style="color:var(--text);">Persistent Database (Optional £0/mo):</strong> Create a Cloudflare D1 database and bind it to this Worker as variable name <span class="mono">DB</span> — schema initializes automatically on first load.</div>
+          <div><strong style="color:var(--text);">Polar Webhook (Later):</strong> Add a path bypass rule in Cloudflare Access for <span class="mono">/api/webhooks/polar</span> once you connect Polar.sh.</div>
         </div>
       </div>
     </section>
   </main>
 
   <script>
-    function fmtGbp(pence) {
-      const neg = pence < 0;
-      const v = Math.abs(pence) / 100;
-      return (neg ? '-' : '') + '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
-    }
+    const fmtGbp = (p) => {
+      const neg = p < 0;
+      return (neg ? '-£' : '£') + (Math.abs(p) / 100).toFixed(2);
+    };
 
-    function timeAgo(iso) {
-      if (!iso) return 'pending';
-      const ts = new Date(iso.endsWith('Z') ? iso : iso + 'Z').getTime();
-      const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-      if (s < 60) return s + 's ago';
-      const m = Math.floor(s / 60);
-      if (m < 60) return m + 'm ago';
-      return Math.floor(m / 60) + 'h ago';
-    }
-
-    function sparkline(arr) {
-      const vals = Array.isArray(arr) && arr.length > 1 ? arr : [arr?.[0] || 0, arr?.[0] || 0];
-      const max = Math.max(...vals, 100);
-      const w = 72, h = 20, pad = 2;
-      const pts = vals.map((v, i) => {
-        const x = pad + (i / (vals.length - 1)) * (w - pad * 2);
-        const y = h - pad - (v / max) * (h - pad * 2);
-        return x.toFixed(1) + ',' + y.toFixed(1);
-      }).join(' ');
-      return '<svg width="' + w + '" height="' + h + '"><polyline fill="none" stroke="#34d399" stroke-width="1.5" points="' + pts + '"/></svg>';
+    function sparkSvg(vals) {
+      if (!vals || vals.length < 2) return '';
+      const max = Math.max(...vals, 1);
+      const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * 56},${18 - (v / max) * 14}`).join(' ');
+      return `<svg width="56" height="20" style="vertical-align:middle;margin-right:6px;"><polyline fill="none" stroke="#34d399" stroke-width="1.5" points="${pts}"/></svg>`;
     }
 
     async function load() {
       const res = await fetch('/api/overview');
       const data = await res.json();
 
-      // Access & storage badges
+      const storagePill = document.getElementById('storage-pill');
+      if (data.storageMode === 'd1') {
+        storagePill.textContent = 'D1 SQLite · persistent';
+        storagePill.className = 'pill ok mono';
+      } else {
+        storagePill.textContent = 'Live edge (attach D1 for history)';
+        storagePill.className = 'pill warn mono';
+      }
+
       const accessPill = document.getElementById('access-pill');
       if (data.accessEmail) {
-        accessPill.className = 'pill pill-green mono';
-        accessPill.textContent = 'Locked · ' + data.accessEmail;
+        accessPill.textContent = 'Zero Trust · ' + data.accessEmail;
+        accessPill.className = 'pill ok mono';
       } else {
-        accessPill.className = 'pill pill-amber mono';
         accessPill.textContent = 'Enable Cloudflare Access';
+        accessPill.className = 'pill warn mono';
       }
 
-      const storagePill = document.getElementById('storage-pill');
-      storagePill.textContent = data.storageMode === 'd1' ? 'D1 SQLite' : 'Live (No D1 yet)';
-      document.getElementById('d1-notice').style.display = data.storageMode === 'd1' ? 'none' : 'flex';
-
-      // KPIs
-      document.getElementById('kpi-count').textContent = data.kpis.productCount;
-      document.getElementById('kpi-down').textContent = data.kpis.monitorsDown;
-      document.getElementById('kpi-rev').textContent = fmtGbp(data.kpis.revenuePence);
-      document.getElementById('kpi-cost').textContent = fmtGbp(data.kpis.costPence);
+      const k = data.kpis;
+      document.getElementById('kpi-down').textContent = k.monitorsDown;
+      document.getElementById('kpi-count').textContent = `${k.productCount} products monitored`;
+      document.getElementById('kpi-rev').textContent = fmtGbp(k.revenuePence);
+      document.getElementById('kpi-cost').textContent = fmtGbp(k.costPence);
       const netEl = document.getElementById('kpi-net');
-      netEl.textContent = fmtGbp(data.kpis.netPence);
-      netEl.style.color = data.kpis.netPence >= 0 ? '#34d399' : '#fb7185';
+      netEl.textContent = fmtGbp(k.netPence);
+      netEl.style.color = k.netPence >= 0 ? 'var(--green)' : 'var(--red)';
 
-      const banner = document.getElementById('health-banner');
-      if (data.kpis.monitorsDown === 0) {
-        banner.className = 'banner banner-ok';
-        banner.innerHTML = '<span><strong>All systems up:</strong> Every monitored CAS Foundry domain responded 200 OK.</span>';
+      const hp = document.getElementById('health-pill');
+      const banner = document.getElementById('status-banner');
+      if (k.monitorsDown === 0) {
+        hp.textContent = 'all up';
+        hp.className = 'pill ok mono';
+        banner.textContent = `All ${k.productCount} monitored sites are responding cleanly.`;
+        banner.className = 'banner';
       } else {
-        banner.className = 'banner banner-err';
-        banner.innerHTML = '<span><strong>Attention:</strong> ' + data.kpis.monitorsDown + ' monitor(s) currently down.</span>';
+        hp.textContent = `${k.monitorsDown} down`;
+        hp.className = 'pill err mono';
+        banner.textContent = `Alert: ${k.monitorsDown} monitor(s) currently failing health checks.`;
+        banner.className = 'banner err';
       }
 
-      // Products table + select options
       const tbody = document.getElementById('products-body');
-      const lSelect = document.getElementById('l-product');
-      tbody.innerHTML = '';
-      lSelect.innerHTML = '<option value="">Shared / Studio</option>';
+      tbody.innerHTML = data.products.map((p) => `
+        <tr>
+          <td>
+            <div style="font-weight:600;color:#fff;">
+              <a class="link" href="${p.url}" target="_blank" rel="noopener">${p.name} ↗</a>
+            </div>
+            <div class="muted" style="font-size:11px;">${p.category} · <span class="mono">${p.url.replace(/^https?:\/\//,'')}</span></div>
+          </td>
+          <td><span class="pill ${p.status === 'up' ? 'ok' : 'err'} mono"><span class="dot ${p.status}"></span>${p.status}</span></td>
+          <td class="right mono">${p.last_status_code || '-'}</td>
+          <td class="right mono">${sparkSvg(p.latency_history)}${p.last_latency_ms}ms</td>
+          <td class="right mono">${p.uptime_pct_24h}%</td>
+          <td class="right mono" style="color:#fff;font-weight:600;">${fmtGbp(p.revenue_pence_mtd)}</td>
+          <td class="right mono muted">${fmtGbp(p.cost_pence_mtd)}</td>
+          <td class="right">${data.storageMode === 'd1' ? `<button class="del-btn" data-slug="${p.slug}" title="Remove">✕</button>` : ''}</td>
+        </tr>
+      `).join('');
 
-      for (const p of data.products) {
-        const opt = document.createElement('option');
-        opt.value = p.slug;
-        opt.textContent = p.name;
-        lSelect.appendChild(opt);
-
-        const isUp = p.status !== 'down';
-        const tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td><div style="font-weight:600;">' + p.name + ' <a class="ext" href="' + p.url + '" target="_blank" rel="noopener">↗</a></div>' +
-          '<div class="muted" style="font-size:11px;">' + p.category + ' · ' + p.url.replace(/^https?:\/\//, '') + '</div></td>' +
-          '<td><span class="pill ' + (isUp ? 'pill-green' : 'pill-red') + ' mono">' + (isUp ? 'UP ' + (p.last_status_code || 200) : 'DOWN') + '</span></td>' +
-          '<td class="right mono">' + (p.uptime_pct_24h ?? 100) + '%</td>' +
-          '<td class="right mono muted">' + (p.last_latency_ms || 0) + 'ms</td>' +
-          '<td>' + sparkline(p.latency_history) + '</td>' +
-          '<td class="right mono" style="font-weight:600;">' + fmtGbp(p.revenue_pence_mtd || 0) + '</td>' +
-          '<td class="right mono muted">' + fmtGbp(p.cost_pence_mtd || 0) + '</td>' +
-          '<td class="right mono muted" style="font-size:11px;">' + timeAgo(p.last_checked_at) + '</td>' +
-          '<td class="right">' + (data.storageMode === 'd1' ? '<button class="del-btn" data-slug="' + p.slug + '" title="Remove">✕</button>' : '') + '</td>';
-        tbody.appendChild(tr);
-      }
-
-      tbody.querySelectorAll('.del-btn').forEach((btn) => {
+      document.querySelectorAll('.del-btn').forEach((btn) => {
         btn.onclick = async () => {
           await fetch('/api/products/' + encodeURIComponent(btn.dataset.slug), { method: 'DELETE' });
           load();
         };
       });
 
-      // Ledger
-      const lBody = document.getElementById('ledger-body');
-      if (!data.ledger || data.ledger.length === 0) {
-        lBody.innerHTML = '<tr><td class="muted" style="text-align:center;padding:24px;">No ledger entries yet.</td></tr>';
-      } else {
-        lBody.innerHTML = data.ledger
-          .map((e) =>
-            '<tr><td class="mono muted" style="font-size:11px;">' + timeAgo(e.created_at) + '</td>' +
-            '<td>' + (e.product_slug || 'studio') + '</td>' +
-            '<td class="muted">' + (e.description || e.source) + '</td>' +
-            '<td class="right mono" style="font-weight:600;color:' + (e.entry_type === 'revenue' ? '#34d399' : '#fb7185') + ';">' +
-            (e.entry_type === 'revenue' ? '+' : '-') + fmtGbp(e.amount_pence) + '</td></tr>'
-          )
-          .join('');
-      }
+      const sel = document.getElementById('led-product');
+      sel.innerHTML = data.products.map((p) => `<option value="${p.slug}">${p.name}</option>`).join('') + '<option value="">Shared / Studio</option>';
+
+      const lbody = document.getElementById('ledger-body');
+      lbody.innerHTML = data.ledger.length
+        ? data.ledger.map((e) => `
+            <tr>
+              <td style="font-weight:600;">${e.product_slug || 'studio'}</td>
+              <td class="mono muted">${e.source}</td>
+              <td class="muted">${e.description || '-'}</td>
+              <td class="right mono" style="font-weight:600;color:${e.entry_type === 'revenue' ? 'var(--green)' : 'var(--red)'};">
+                ${e.entry_type === 'revenue' ? '+' : '-'}${fmtGbp(e.amount_pence)}
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="4" class="muted" style="text-align:center;padding:24px;">No ledger entries yet.</td></tr>`;
+
+      document.getElementById('last-refresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
     }
 
-    document.getElementById('btn-refresh').onclick = load;
-    document.getElementById('btn-check').onclick = async () => {
-      const btn = document.getElementById('btn-check');
+    document.getElementById('check-btn').onclick = async () => {
+      const btn = document.getElementById('check-btn');
       btn.textContent = 'Checking...';
       await fetch('/api/check-now', { method: 'POST' });
+      await load();
       btn.textContent = 'Check Uptime Now';
-      load();
     };
-    document.getElementById('btn-toggle-add').onclick = () => {
-      const f = document.getElementById('add-product-form');
-      f.style.display = f.style.display === 'none' ? 'block' : 'none';
+
+    document.getElementById('toggle-add-site').onclick = () => {
+      const f = document.getElementById('add-site-form');
+      f.style.display = f.style.display === 'none' ? 'grid' : 'none';
     };
-    document.getElementById('add-product-form').onsubmit = async (e) => {
+
+    document.getElementById('add-site-form').onsubmit = async (e) => {
       e.preventDefault();
       const res = await fetch('/api/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: document.getElementById('p-name').value,
-          url: document.getElementById('p-url').value,
-          health_url: document.getElementById('p-health').value || document.getElementById('p-url').value,
-          price_gbp: Number(document.getElementById('p-price').value || 0)
+          name: document.getElementById('site-name').value,
+          url: document.getElementById('site-url').value,
+          health_url: document.getElementById('site-health').value || document.getElementById('site-url').value,
+          category: document.getElementById('site-cat').value || 'Web App'
         })
       });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        alert(j.error || 'Could not save product');
-        return;
+      const out = await res.json();
+      if (!res.ok) alert(out.error || 'Could not add site');
+      else {
+        e.target.reset();
+        e.target.style.display = 'none';
+        load();
       }
-      e.target.reset();
-      e.target.style.display = 'none';
-      load();
     };
+
     document.getElementById('ledger-form').onsubmit = async (e) => {
       e.preventDefault();
       const res = await fetch('/api/ledger', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          entryType: document.getElementById('l-type').value,
-          productSlug: document.getElementById('l-product').value,
-          amountGbp: Number(document.getElementById('l-amount').value || 0),
-          description: document.getElementById('l-desc').value
+          productSlug: document.getElementById('led-product').value,
+          entryType: document.getElementById('led-type').value,
+          amountGbp: document.getElementById('led-amt').value,
+          description: document.getElementById('led-desc').value
         })
       });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        alert(j.error || 'Could not add entry');
-        return;
+      const out = await res.json();
+      if (!res.ok) alert(out.error || 'Could not record entry');
+      else {
+        e.target.reset();
+        load();
       }
-      e.target.reset();
-      load();
     };
 
     load();
