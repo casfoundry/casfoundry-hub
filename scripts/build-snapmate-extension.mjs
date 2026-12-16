@@ -32,7 +32,7 @@ const manifest = {
   short_name: 'SnapMate',
   version: '1.0.0',
   description:
-    'One-click chess screenshot & PDF analyser by CAS Foundry. Local ONNX board scanner + Stockfish 19 WASM combinations & refutations.',
+    'One-click chess video, screenshot & PDF analyser by CAS Foundry. Local ONNX board scanner, Stockfish 19 WASM, live Auto-Watch & PGN export.',
   homepage_url: 'https://snapmate.casfoundry.com',
   permissions: ['activeTab', 'sidePanel', 'storage', 'tabs'],
   host_permissions: ['<all_urls>', 'https://lichess.org/*', 'https://api.polar.sh/*'],
