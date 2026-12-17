@@ -6,3 +6,7 @@ web/dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Local Chrome Web Store zips & sample test PDFs
+snapmate-extension-*.zip
+snapmate-tactics-workbook.pdf
