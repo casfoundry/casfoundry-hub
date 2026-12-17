@@ -354,38 +354,143 @@ export default {
       return jsonResponse({ ok: true }, 201);
     }
 
-    // --- API: Polar.sh Webhook Receiver (Path-bypassed in Cloudflare Access later) ---
+function timingSafeEqualStr(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function decodeWebhookSecretBytes(secret) {
+  const s = String(secret || '').trim();
+  if (s.startsWith('whsec_')) {
+    const bin = atob(s.slice(6));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  return new TextEncoder().encode(s);
+}
+
+async function verifyPolarWebhookSignature(rawBody, headers, secret) {
+  const webhookId = headers.get('webhook-id') || '';
+  const webhookTimestamp = headers.get('webhook-timestamp') || '';
+  const sigHeader = headers.get('webhook-signature') || '';
+  if (!webhookId || !webhookTimestamp || !sigHeader || !secret) return false;
+
+  // Reject replayed timestamps older/newer than 5 minutes
+  const ts = Number(webhookTimestamp);
+  if (!Number.isFinite(ts) || Math.abs(Math.floor(Date.now() / 1000) - ts) > 300) {
+    return false;
+  }
+
+  const keyBytes = decodeWebhookSecretBytes(secret);
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw',
+    keyBytes,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signedPayload = new TextEncoder().encode(`${webhookId}.${webhookTimestamp}.${rawBody}`);
+  const macBuf = await crypto.subtle.sign('HMAC', cryptoKey, signedPayload);
+  const macBytes = new Uint8Array(macBuf);
+  let bin = '';
+  for (let i = 0; i < macBytes.length; i++) bin += String.fromCharCode(macBytes[i]);
+  const expectedB64 = btoa(bin);
+
+  const candidates = sigHeader.split(/\s+/).filter(Boolean);
+  for (const item of candidates) {
+    const commaIdx = item.indexOf(',');
+    if (commaIdx === -1) continue;
+    const version = item.slice(0, commaIdx);
+    const sig = item.slice(commaIdx + 1);
+    if (version === 'v1' && timingSafeEqualStr(sig, expectedB64)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+    // --- API: Polar.sh Webhook Receiver (HMAC-SHA256 verified, order.paid & refunds only) ---
     if (path === '/api/webhooks/polar' && request.method === 'POST') {
       if (!db) return jsonResponse({ ok: false, error: 'D1 not attached' }, 503);
-      const body = await request.json().catch(() => ({}));
-      const obj = body?.data || body;
-      const eventType = body?.type || 'order.paid';
 
-      if (!['order.paid', 'order.created', 'checkout.updated'].includes(eventType) && !obj?.amount) {
-        return jsonResponse({ ok: true, ignored: eventType });
+      const secret = (env.POLAR_WEBHOOK_SECRET || '').trim();
+      if (!secret) {
+        return jsonResponse({ ok: false, error: 'POLAR_WEBHOOK_SECRET not configured' }, 503);
       }
 
-      const amount = Number(obj?.net_amount ?? obj?.amount ?? 0);
-      const currency = String(obj?.currency || 'GBP').toUpperCase();
-      const slug = String(obj?.metadata?.product_slug || obj?.product?.metadata?.product_slug || 'snapmate');
-      const externalId = String(obj?.id || '');
-      const desc = `Polar ${eventType} (${obj?.customer_email || 'customer'})`;
+      const rawBody = await request.text();
+      const valid = await verifyPolarWebhookSignature(rawBody, request.headers, secret);
+      if (!valid) {
+        return jsonResponse({ ok: false, error: 'Invalid webhook signature' }, 401);
+      }
 
-      if (amount > 0) {
-        if (externalId) {
-          const dup = await db.prepare('SELECT id FROM ledger WHERE external_id = ?').bind(externalId).first();
-          if (dup) return jsonResponse({ ok: true, deduplicated: true });
-        }
+      let body;
+      try {
+        body = JSON.parse(rawBody);
+      } catch {
+        return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
+      }
+
+      const eventType = String(body?.type || '');
+      const obj = body?.data || {};
+      const slug = String(
+        obj?.metadata?.venture_slug ||
+          obj?.product?.metadata?.venture_slug ||
+          obj?.metadata?.product_slug ||
+          obj?.product?.metadata?.product_slug ||
+          'snapmate'
+      ).toLowerCase();
+      const currency = String(obj?.currency || 'GBP').toUpperCase();
+      const email = obj?.customer?.email || obj?.customer_email || 'customer';
+
+      // Only record confirmed paid orders
+      if (eventType === 'order.paid') {
+        const amount = Math.round(Number(obj?.net_amount ?? obj?.total_amount ?? obj?.amount ?? 0));
+        const orderId = String(obj?.id || '');
+        if (amount <= 0 || !orderId) return jsonResponse({ ok: true, ignored: 'no_positive_amount' });
+
+        const externalId = `paid:${orderId}`;
+        const dup = await db.prepare('SELECT id FROM ledger WHERE external_id = ?').bind(externalId).first();
+        if (dup) return jsonResponse({ ok: true, deduplicated: true });
+
         await db
           .prepare(
             `INSERT INTO ledger (product_slug, entry_type, source, amount_pence, currency, description, external_id)
              VALUES (?, 'revenue', 'polar', ?, ?, ?, ?)`
           )
-          .bind(slug, Math.round(amount), currency, desc, externalId)
+          .bind(slug, amount, currency, `Polar order.paid (${email})`, externalId)
           .run();
+
+        return jsonResponse({ ok: true, recorded: 'order.paid', externalId });
       }
 
-      return jsonResponse({ ok: true, recorded: amount > 0 });
+      // Record refunds as negative revenue adjustments so net MTD stays accurate
+      if (eventType === 'order.refunded' || eventType === 'refund.created') {
+        const refundAmount = Math.round(Number(obj?.refunded_amount ?? obj?.amount ?? 0));
+        const refId = String(obj?.id || obj?.order_id || '');
+        if (refundAmount <= 0 || !refId) return jsonResponse({ ok: true, ignored: 'no_refund_amount' });
+
+        const externalId = `refund:${refId}`;
+        const dup = await db.prepare('SELECT id FROM ledger WHERE external_id = ?').bind(externalId).first();
+        if (dup) return jsonResponse({ ok: true, deduplicated: true });
+
+        await db
+          .prepare(
+            `INSERT INTO ledger (product_slug, entry_type, source, amount_pence, currency, description, external_id)
+             VALUES (?, 'revenue', 'polar', ?, ?, ?, ?)`
+          )
+          .bind(slug, -Math.abs(refundAmount), currency, `Polar ${eventType} (${email})`, externalId)
+          .run();
+
+        return jsonResponse({ ok: true, recorded: eventType, externalId });
+      }
+
+      return jsonResponse({ ok: true, ignored: eventType || 'unknown' });
     }
 
     // Serve static Cloud Hub UI with strict noindex header
