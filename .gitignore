@@ -7,6 +7,7 @@ web/dist/
 Thumbs.db
 *.log
 
-# Local Chrome Web Store zips & sample test PDFs
+# Local Chrome Web Store zips, store assets & sample test PDFs
 snapmate-extension-*.zip
 snapmate-tactics-workbook.pdf
+chrome-store-assets/
