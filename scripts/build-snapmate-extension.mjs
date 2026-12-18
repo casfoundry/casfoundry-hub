@@ -108,17 +108,18 @@ chrome.commands.onCommand.addListener(async (command) => {
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'SNAPMATE_RESCAN_TAB') {
-    chrome.tabs
-      .query({ active: true, lastFocusedWindow: true })
-      .then(async ([tab]) => {
-        if (!tab?.windowId) {
-          sendResponse({ ok: false, error: 'No active tab' });
-          return;
-        }
-        const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
-        sendResponse({ ok: true, dataUrl });
-      })
-      .catch((err) => sendResponse({ ok: false, error: err?.message || 'Capture failed' }));
+    (async () => {
+      let [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true, windowType: 'normal' });
+      if (!tab?.windowId) {
+        [tab] = await chrome.tabs.query({ active: true, windowType: 'normal' });
+      }
+      if (!tab?.windowId) {
+        sendResponse({ ok: false, error: 'No active tab' });
+        return;
+      }
+      const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
+      sendResponse({ ok: true, dataUrl });
+    })().catch((err) => sendResponse({ ok: false, error: err?.message || 'Capture failed' }));
     return true;
   }
 });
