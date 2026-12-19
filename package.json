@@ -9,6 +9,7 @@
     "build:web": "vite build --config web/vite.config.js",
     "build:snapmate": "vite build --config ventures/snapmate/_src/vite.config.js",
     "build:snapmate:ext": "node scripts/build-snapmate-extension.mjs",
+    "build:snapmate:firefox": "node scripts/build-snapmate-firefox.mjs",
     "start": "node server/index.js"
   },
   "dependencies": {
